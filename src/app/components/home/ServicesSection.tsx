@@ -1,16 +1,19 @@
 "use client";
 import { motion, useInView } from 'framer-motion';
+import Image from 'next/image';
+import Link from 'next/link';
 import { useRef, useState } from 'react';
 import Modal from '../ui/Modal';
 
 interface Brand { name: string; logo?: string; }
 interface Product { name: string; description: string; }
-interface Category { id: string; title: string; brands?: Brand[]; products?: Product[]; blurb?: string; image?: string; }
+interface Category { id: string; title: string; href: string; brands?: Brand[]; products?: Product[]; blurb?: string; image?: string; }
 
 const categories: Category[] = [
 	{
 		id: 'lighting',
 		title: 'Electrical & Lighting Services',
+		href: '/electrical-services',
 		image: '/photos/services/Lighting.jpg',
 		brands: [{ name: 'Leviton' }, { name: 'Lutron' }],
 		blurb: 'For the demanding environment of luxury properties, you need electrical work that is both flawless and durable. We use only premium-grade components from respected brands, such as Leviton, known for their reliability and long-lasting performance. We also specialize in implementing advanced lighting and automation solutions from Lutron, a global leader in high-end control systems.\n\nBy combining the trusted durability of brands like Leviton with the sophisticated controls and automation of Lutron, we ensure that every upgrade, from switches and outlets to intelligent lighting and automated shades, is safe, reliable, and a perfect match for your property\'s quality standards.'
@@ -18,6 +21,7 @@ const categories: Category[] = [
 	{
 		id: 'access-control',
 		title: 'Access Control & Door Hardware',
+		href: '/access-control-services',
 		image: '/photos/services/AccessControl.jpg',
 		brands: [{ name: 'Dormakaba' }, { name: 'Von Duprin' }, { name: 'Adams Rite' }, { name: 'Norton Rixson' }],
 		blurb: 'Access control is a critical blend of security, convenience, and seamless design. We partner with industry-leading brands like Dormakaba and Adams Rite to create systems that are both highly secure and beautifully integrated. By combining the global security expertise of brands like Dormakaba, a leader in electronic access and mobile credentials, with the specialized hardware of Adams Rite for elegant glass and aluminum doors, we deliver solutions that enhance both guest experience and operational efficiency.\n\nOur approach also incorporates the life-safety excellence of Von Duprin, the inventor of the panic device, and the quiet, touchless door automation of Norton Rixson. This multi-brand strategy allows us to design and install a comprehensive access control system that not only meets the highest standards for safety and reliability but also preserves the architectural integrity and sophisticated atmosphere of your property. From a guest\'s first seamless entry using a mobile key to the secure, silent operation of every back-of-house door, we ensure your access control system is as flawless as your property\'s reputation.'
@@ -25,6 +29,7 @@ const categories: Category[] = [
 	{
 		id: 'maglocks',
 		title: 'Commercial Magnetic Lock Systems',
+		href: '/access-control-services',
 		image: '/photos/services/Security.jpg',
 		brands: [{ name: 'Allegion' }, { name: 'Schlage' }, { name: 'Cobra Controls' }],
 		blurb: 'Professional electromagnetic lock installations for secure access control. We specialize in commercial-grade systems from industry leaders Allegion and Cobra Controls, delivering reliable security solutions for vacation rentals, commercial properties, and high-security facilities. Our installations include complete access control integration with proximity readers, keypads, and network connectivity for comprehensive property protection.'
@@ -32,6 +37,7 @@ const categories: Category[] = [
 	{
 		id: 'sauna',
 		title: 'Pool, Spa & Sauna',
+		href: '/pool-spa-sauna',
 		image: '/photos/services/Sauna.jpg',
 		brands: [{ name: 'Sunlighten' }, { name: 'Finnleo' }, { name: 'Amerec' }],
 		blurb: 'Professional sauna installations and spa maintenance for luxury properties and wellness facilities. We specialize in infrared and traditional sauna systems from leading manufacturers, offering complete installation, maintenance, and repair services. From residential wellness rooms to commercial spa facilities, our expertise ensures optimal performance and guest satisfaction. We provide comprehensive service for all major sauna and spa brands, including electrical, plumbing, and control systems.'
@@ -39,8 +45,16 @@ const categories: Category[] = [
 	{
 		id: 'plumbing',
 		title: 'Plumbing & Leak Detection',
+		href: '/plumbing-services',
 		image: '/photos/services/plumbing.png',
 		blurb: 'Professional plumbing services for Big Island residential and commercial properties. Emergency repairs, leak detection, fixture installation, and water heater service. We provide fast, reliable plumbing solutions to protect your property from water damage.'
+	},
+	{
+		id: 'fire-alarms',
+		title: 'Fire Alarms & Smoke Detectors',
+		href: '/fire-alarm-support',
+		image: '/photos/services/HomeAutomation.jpg',
+		blurb: 'Professional fire alarm, kitchen suppression, and fire sprinkler service on Hawaii\'s Big Island. We provide annual fire hose testing, semi-annual kitchen hood suppression system inspections, and complete fire sprinkler system maintenance for commercial buildings, vacation rentals, and luxury residential properties.'
 	}
 ];
 
@@ -48,22 +62,26 @@ export default function ServicesSection() {
 	const [openModal, setOpenModal] = useState<string | null>(null);
 	return (
 		<section id="services" className="py-24 bg-gradient-to-br from-gray-900 via-slate-800 to-gray-900 text-white relative overflow-hidden">
+			{/* Soft cyan glow at top to break the hero-to-services transition */}
+			<div
+				aria-hidden
+				className="pointer-events-none absolute -top-px left-0 right-0 h-32"
+				style={{
+					background: 'radial-gradient(ellipse 60% 100% at 50% 0%, rgba(34,211,238,0.20) 0%, rgba(34,211,238,0) 70%)',
+				}}
+			/>
 			{/* Advanced circuit background */}
-			<div className="absolute inset-0 opacity-10 pointer-events-none">
+			<div className="absolute inset-0 opacity-[0.04] pointer-events-none">
 				<svg className="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice">
 					<defs>
 						<pattern id="services-circuit" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse">
-							<path d="M10,0 L10,10 M0,10 L20,10 M5,5 L15,5" stroke="#00CED1" strokeWidth="0.4" opacity="0.6"/>
-							<path d="M5,0 L5,5 M15,5 L15,10" stroke="#32CD32" strokeWidth="0.3" opacity="0.5"/>
-							<circle cx="10" cy="10" r="0.8" fill="#00CED1" opacity="0.7">
-								<animate attributeName="opacity" values="0.7;0.2;0.7" dur="3s" repeatCount="indefinite"/>
-							</circle>
-							<circle cx="5" cy="5" r="0.5" fill="#32CD32" opacity="0.6">
-								<animate attributeName="opacity" values="0.6;0.1;0.6" dur="2.5s" repeatCount="indefinite"/>
-							</circle>
+							<path d="M10,0 L10,10 M0,10 L20,10 M5,5 L15,5" stroke="#00CED1" strokeWidth="0.4" opacity="0.6" />
+							<path d="M5,0 L5,5 M15,5 L15,10" stroke="#32CD32" strokeWidth="0.3" opacity="0.5" />
+							<circle cx="10" cy="10" r="0.8" fill="#00CED1" opacity="0.45" />
+							<circle cx="5" cy="5" r="0.5" fill="#32CD32" opacity="0.35" />
 						</pattern>
 					</defs>
-					<rect width="100" height="100" fill="url(#services-circuit)"/>
+					<rect width="100" height="100" fill="url(#services-circuit)" />
 				</svg>
 			</div>
 			<div className="container mx-auto px-4 relative z-[100]">
@@ -344,8 +362,8 @@ function HeaderIntro() {
 			<h2 className="text-4xl md:text-6xl font-bold tracking-tight mb-6">
 				<span className="bg-gradient-to-r from-teal-600 via-cyan-600 to-lime-500 bg-clip-text text-transparent font-tan-headline">ReefTech Services</span>
 			</h2>
-			<p className="text-xl md:text-2xl text-white leading-relaxed">
-ReefTech provides comprehensive solutions for Hawaii&apos;s property managers. We handle everything from Access Control to Emergency Service. Our integrated approach eliminates the need for multiple contractors, streamlining operations and reducing costs for multi-property management companies across the Big Island.			</p>
+			<p className="text-xl md:text-2xl text-gray-300 leading-relaxed">
+				ReefTech provides comprehensive solutions for Hawaii&apos;s property managers. We handle everything from Access Control to Emergency Service. Our integrated approach eliminates the need for multiple contractors, streamlining operations and reducing costs for multi-property management companies across the Big Island.			</p>
 		</div>
 	);
 }
@@ -357,7 +375,8 @@ function CategoryBlock({ category, index, onOpen }: { category: Category; index:
 	const isAccessControl = category.id === 'access-control';
 	const isMaglocks = category.id === 'maglocks';
 	const isSauna = category.id === 'sauna';
-				const isPlumbing = category.id === 'plumbing';	return (
+	const isPlumbing = category.id === 'plumbing';
+	const isFireAlarms = category.id === 'fire-alarms'; return (
 		<motion.div
 			ref={ref}
 			initial={{ opacity: 0, y: 40 }}
@@ -370,12 +389,12 @@ function CategoryBlock({ category, index, onOpen }: { category: Category; index:
 					<div className="mt-6 grid grid-cols-3 gap-2 lg:hidden">
 						<div className="relative h-24 overflow-hidden rounded-xl shadow-md group z-[9999]">
 							{/* eslint-disable-next-line @next/next/no-img-element */}
-							<img src="/photos/brand-pictures/light-control1.jpg" alt="Lighting control system" className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105" loading="lazy" />
+							<Image src="/photos/brand-pictures/light-control1.jpg" alt="Lighting control system" fill sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw" className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105" />
 							<div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/0 to-transparent opacity-70 group-hover:opacity-50 transition-opacity" />
 						</div>
 						<div className="relative h-24 overflow-hidden rounded-xl shadow-md group z-[9999]">
 							{/* eslint-disable-next-line @next/next/no-img-element */}
-							<img src="/photos/brand-pictures/leviton-lights.webp" alt="Leviton lighting installation" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" />
+							<Image src="/photos/brand-pictures/leviton-lights.webp" alt="Leviton lighting installation" fill sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
 							<div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/0 to-transparent opacity-70 group-hover:opacity-50 transition-opacity" />
 							<div className="absolute top-1 left-1 bg-white/85 backdrop-blur-sm rounded-md px-1 py-0.5 shadow ring-1 ring-white/60">
 								{/* eslint-disable-next-line @next/next/no-img-element */}
@@ -384,7 +403,7 @@ function CategoryBlock({ category, index, onOpen }: { category: Category; index:
 						</div>
 						<div className="relative h-24 overflow-hidden rounded-xl shadow-md group z-[9999]">
 							{/* eslint-disable-next-line @next/next/no-img-element */}
-							<img src="/photos/brand-pictures/lutron-lights.webp" alt="Lutron lighting system" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" />
+							<Image src="/photos/brand-pictures/lutron-lights.webp" alt="Lutron lighting system" fill sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
 							<div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/0 to-transparent opacity-70 group-hover:opacity-50 transition-opacity" />
 							<div className="absolute top-1 left-1 bg-white/85 backdrop-blur-sm rounded-md px-1 py-0.5 shadow ring-1 ring-white/60">
 								{/* eslint-disable-next-line @next/next/no-img-element */}
@@ -397,12 +416,12 @@ function CategoryBlock({ category, index, onOpen }: { category: Category; index:
 					<div className="hidden lg:grid grid-cols-3 gap-3 absolute inset-y-6 right-6 w-[500px] xl:w-[580px]">
 						<div className="relative h-full overflow-hidden rounded-xl shadow-md group z-[9999]">
 							{/* eslint-disable-next-line @next/next/no-img-element */}
-							<img src="/photos/brand-pictures/light-control1.jpg" alt="Lighting control system" className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105" loading="lazy" />
+							<Image src="/photos/brand-pictures/light-control1.jpg" alt="Lighting control system" fill sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw" className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105" />
 							<div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/0 to-transparent opacity-70 group-hover:opacity-50 transition-opacity" />
 						</div>
 						<div className="relative h-full overflow-hidden rounded-xl shadow-md group z-[9999]">
 							{/* eslint-disable-next-line @next/next/no-img-element */}
-							<img src="/photos/brand-pictures/leviton-lights.webp" alt="Leviton lighting installation" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" />
+							<Image src="/photos/brand-pictures/leviton-lights.webp" alt="Leviton lighting installation" fill sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
 							<div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/0 to-transparent opacity-70 group-hover:opacity-50 transition-opacity" />
 							<div className="absolute top-2 left-2 bg-white/85 backdrop-blur-sm rounded-md px-1.5 py-1 shadow ring-1 ring-white/60">
 								{/* eslint-disable-next-line @next/next/no-img-element */}
@@ -411,33 +430,31 @@ function CategoryBlock({ category, index, onOpen }: { category: Category; index:
 						</div>
 						<div className="relative h-full overflow-hidden rounded-xl shadow-md group z-[9999]">
 							{/* eslint-disable-next-line @next/next/no-img-element */}
-							<img src="/photos/brand-pictures/lutron-lights.webp" alt="Lutron lighting system" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" />
+							<Image src="/photos/brand-pictures/lutron-lights.webp" alt="Lutron lighting system" fill sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
 							<div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/0 to-transparent opacity-70 group-hover:opacity-50 transition-opacity" />
 							<div className="absolute top-2 left-2 bg-white/85 backdrop-blur-sm rounded-md px-1.5 py-1 shadow ring-1 ring-white/60">
 								{/* eslint-disable-next-line @next/next/no-img-element */}
 								<img src="/photos/brand-icons/lutron-logo.svg" alt="Lutron logo" className="h-5 w-auto" loading="lazy" />
 							</div>
 						</div>
-						<span className="absolute -bottom-5 left-0 ml-1 text-[11px] tracking-wide font-semibold text-slate-700 bg-white/80 px-2 py-0.5 rounded-full backdrop-blur-sm shadow">
-							{index + 1}
-						</span>
+ 
 					</div>
 				)}
 				{isAccessControl && (
 					<div className="mt-6 grid grid-cols-3 gap-2 lg:hidden">
 						<div className="relative h-24 overflow-hidden rounded-xl shadow-md group z-[9999]">
 							{/* eslint-disable-next-line @next/next/no-img-element */}
-							<img src="/photos/brand-pictures/access-control-1.png" alt="Access control system installation" className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105" loading="lazy" />
+							<Image src="/photos/brand-pictures/access-control-1.png" alt="Access control system installation" fill sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw" className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105" />
 							<div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/0 to-transparent opacity-70 group-hover:opacity-50 transition-opacity" />
 						</div>
 						<div className="relative h-24 overflow-hidden rounded-xl shadow-md group z-[9999]">
 							{/* eslint-disable-next-line @next/next/no-img-element */}
-							<img src="/photos/brand-pictures/mag-lock1.jpg" alt="Access control magnetic lock installation" className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105" loading="lazy" />
+							<Image src="/photos/brand-pictures/mag-lock1.jpg" alt="Access control magnetic lock installation" fill sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw" className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105" />
 							<div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/0 to-transparent opacity-70 group-hover:opacity-50 transition-opacity" />
 						</div>
 						<div className="relative h-24 overflow-hidden rounded-xl shadow-md group z-[9999]">
 							{/* eslint-disable-next-line @next/next/no-img-element */}
-							<img src="/photos/brand-pictures/mag-lock3.jpg" alt="Access control system overview" className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105" loading="lazy" />
+							<Image src="/photos/brand-pictures/mag-lock3.jpg" alt="Access control system overview" fill sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw" className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105" />
 							<div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/0 to-transparent opacity-70 group-hover:opacity-50 transition-opacity" />
 						</div>
 					</div>
@@ -446,39 +463,37 @@ function CategoryBlock({ category, index, onOpen }: { category: Category; index:
 					<div className="hidden lg:grid grid-cols-3 gap-3 absolute inset-y-6 right-6 w-[500px] xl:w-[580px]">
 						<div className="relative h-full overflow-hidden rounded-xl shadow-md group hover:shadow-xl transition-shadow duration-500 z-[9999]">
 							{/* eslint-disable-next-line @next/next/no-img-element */}
-							<img src="/photos/brand-pictures/access-control-1.png" alt="Access control system installation" className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105" loading="lazy" />
+							<Image src="/photos/brand-pictures/access-control-1.png" alt="Access control system installation" fill sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw" className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105" />
 							<div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/0 to-transparent opacity-70 group-hover:opacity-50 transition-opacity" />
 						</div>
 						<div className="relative h-full overflow-hidden rounded-xl shadow-md group hover:shadow-xl transition-shadow duration-500 z-[9999]">
 							{/* eslint-disable-next-line @next/next/no-img-element */}
-							<img src="/photos/brand-pictures/mag-lock1.jpg" alt="Access control magnetic lock installation" className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105" loading="lazy" />
+							<Image src="/photos/brand-pictures/mag-lock1.jpg" alt="Access control magnetic lock installation" fill sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw" className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105" />
 							<div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/0 to-transparent opacity-70 group-hover:opacity-50 transition-opacity" />
 						</div>
 						<div className="relative h-full overflow-hidden rounded-xl shadow-md group hover:shadow-xl transition-shadow duration-500 z-[9999]">
 							{/* eslint-disable-next-line @next/next/no-img-element */}
-							<img src="/photos/brand-pictures/mag-lock3.jpg" alt="Access control system overview" className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105" loading="lazy" />
+							<Image src="/photos/brand-pictures/mag-lock3.jpg" alt="Access control system overview" fill sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw" className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105" />
 							<div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/0 to-transparent opacity-70 group-hover:opacity-50 transition-opacity" />
 						</div>
-						<span className="absolute -bottom-5 left-0 ml-1 text-[11px] tracking-wide font-semibold text-slate-700 bg-white/80 px-2 py-0.5 rounded-full backdrop-blur-sm shadow">
-							{index + 1}
-						</span>
+ 
 					</div>
 				)}
 				{isMaglocks && (
 					<div className="mt-6 grid grid-cols-3 gap-2 lg:hidden">
 						<div className="relative h-24 overflow-hidden rounded-xl shadow-md group z-[9999]">
 							{/* eslint-disable-next-line @next/next/no-img-element */}
-							<img src="/photos/brand-pictures/mag-lock2.jpg" alt="Magnetic lock hardware detail" className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105" loading="lazy" />
+							<Image src="/photos/brand-pictures/mag-lock2.jpg" alt="Magnetic lock hardware detail" fill sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw" className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105" />
 							<div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/0 to-transparent opacity-70 group-hover:opacity-50 transition-opacity" />
 						</div>
 						<div className="relative h-24 overflow-hidden rounded-xl shadow-md group z-[9999]">
 							{/* eslint-disable-next-line @next/next/no-img-element */}
-							<img src="/photos/brand-pictures/mag-lock4.jpg" alt="Magnetic lock system installation" className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105" loading="lazy" />
+							<Image src="/photos/brand-pictures/mag-lock4.jpg" alt="Magnetic lock system installation" fill sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw" className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105" />
 							<div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/0 to-transparent opacity-70 group-hover:opacity-50 transition-opacity" />
 						</div>
 						<div className="relative h-24 overflow-hidden rounded-xl shadow-md group z-[9999]">
 							{/* eslint-disable-next-line @next/next/no-img-element */}
-							<img src="/photos/brand-pictures/mag-lock5.jpg" alt="Magnetic lock security system" className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105" loading="lazy" />
+							<Image src="/photos/brand-pictures/mag-lock5.jpg" alt="Magnetic lock security system" fill sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw" className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105" />
 							<div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/0 to-transparent opacity-70 group-hover:opacity-50 transition-opacity" />
 						</div>
 					</div>
@@ -487,61 +502,58 @@ function CategoryBlock({ category, index, onOpen }: { category: Category; index:
 					<div className="hidden lg:grid grid-cols-3 gap-3 absolute inset-y-6 right-6 w-[500px] xl:w-[580px]">
 						<div className="relative h-full overflow-hidden rounded-xl shadow-md group hover:shadow-xl transition-shadow duration-500 z-[9999]">
 							{/* eslint-disable-next-line @next/next/no-img-element */}
-							<img src="/photos/brand-pictures/mag-lock2.jpg" alt="Magnetic lock hardware detail" className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105" loading="lazy" />
+							<Image src="/photos/brand-pictures/mag-lock2.jpg" alt="Magnetic lock hardware detail" fill sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw" className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105" />
 							<div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/0 to-transparent opacity-70 group-hover:opacity-50 transition-opacity" />
 						</div>
 						<div className="relative h-full overflow-hidden rounded-xl shadow-md group hover:shadow-xl transition-shadow duration-500 z-[9999]">
 							{/* eslint-disable-next-line @next/next/no-img-element */}
-							<img src="/photos/brand-pictures/mag-lock4.jpg" alt="Magnetic lock system installation" className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105" loading="lazy" />
+							<Image src="/photos/brand-pictures/mag-lock4.jpg" alt="Magnetic lock system installation" fill sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw" className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105" />
 							<div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/0 to-transparent opacity-70 group-hover:opacity-50 transition-opacity" />
 						</div>
 						<div className="relative h-full overflow-hidden rounded-xl shadow-md group hover:shadow-xl transition-shadow duration-500 z-[9999]">
 							{/* eslint-disable-next-line @next/next/no-img-element */}
-							<img src="/photos/brand-pictures/mag-lock5.jpg" alt="Magnetic lock security system" className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105" loading="lazy" />
+							<Image src="/photos/brand-pictures/mag-lock5.jpg" alt="Magnetic lock security system" fill sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw" className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105" />
 							<div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/0 to-transparent opacity-70 group-hover:opacity-50 transition-opacity" />
 						</div>
-						<span className="absolute -bottom-5 left-0 ml-1 text-[11px] tracking-wide font-semibold text-slate-700 bg-white/80 px-2 py-0.5 rounded-full backdrop-blur-sm shadow">
-							{index + 1}
-						</span>
+ 
 					</div>
 				)}
 
 				{isPlumbing && (
-					<div className="mt-6 grid grid-cols-2 gap-2 lg:hidden">
-						<div className="relative h-24 overflow-hidden rounded-xl shadow-md group z-[9999]">
+					<div className="mt-6 lg:hidden">
+						<div className="relative h-56 overflow-hidden rounded-xl shadow-md group z-[9999] bg-white">
 							{/* eslint-disable-next-line @next/next/no-img-element */}
-							<img src="/photos/services/plumbing.png" alt="Professional plumbing services" className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105" loading="lazy" />
-							<div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/0 to-transparent opacity-70 group-hover:opacity-50 transition-opacity" />
+							<Image src="/photos/services/flologic.jpg" alt="FloLogic smart water shutoff system with iPhone app" fill sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw" className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105" />
 						</div>
-						<div className="relative h-24 overflow-hidden rounded-xl shadow-md group z-[9999]">
-							{/* eslint-disable-next-line @next/next/no-img-element */}
-							<img src="/photos/services/leak.png" alt="Smart leak detection system" className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105" loading="lazy" />
-							<div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/0 to-transparent opacity-70 group-hover:opacity-50 transition-opacity" />
+					</div>
+				)}
+				{isFireAlarms && (
+					<div className="mt-6 lg:hidden">
+						<div className="relative h-56 overflow-hidden rounded-xl shadow-md group z-[9999] bg-white">
+							<Image src="/photos/services/HomeAutomation.jpg" alt="Fire Alarm and Suppression Services" fill sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
 						</div>
 					</div>
 				)}
 				{isPlumbing && (
-					<div className="hidden lg:grid grid-cols-2 gap-3 absolute inset-y-6 right-6 w-[500px] xl:w-[580px]">
-						<div className="relative h-full overflow-hidden rounded-xl shadow-md group z-[9999]">
+					<div className="hidden lg:block absolute inset-y-6 right-6 w-[500px] xl:w-[580px]">
+						<div className="relative h-full overflow-hidden rounded-xl shadow-md group z-[9999] bg-white">
 							{/* eslint-disable-next-line @next/next/no-img-element */}
-							<img src="/photos/services/plumbing.png" alt="Professional plumbing services" className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105" loading="lazy" />
-							<div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/0 to-transparent opacity-70 group-hover:opacity-50 transition-opacity" />
+							<Image src="/photos/services/flologic.jpg" alt="FloLogic smart water shutoff system with iPhone app" fill sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw" className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105" />
 						</div>
-						<div className="relative h-full overflow-hidden rounded-xl shadow-md group z-[9999]">
-							{/* eslint-disable-next-line @next/next/no-img-element */}
-							<img src="/photos/services/leak.png" alt="Smart leak detection system" className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105" loading="lazy" />
-							<div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/0 to-transparent opacity-70 group-hover:opacity-50 transition-opacity" />
-						</div>
-						<span className="absolute -bottom-5 left-0 ml-1 text-[11px] tracking-wide font-semibold text-slate-700 bg-white/80 px-2 py-0.5 rounded-full backdrop-blur-sm shadow">
-							{index + 1}
-						</span>
+ 
 					</div>
 				)}
-				<div className={`relative ${isLighting ? 'lg:pr-[520px] xl:pr-[600px]' : isMaglocks || isPlumbing ? 'lg:pr-[520px] xl:pr-[600px]' : isAccessControl ? 'lg:pr-[520px] xl:pr-[600px]' : ''}`}>
-					<h3 className="text-2xl md:text-3xl font-bold mb-4 tracking-tight">
-						<span className="bg-gradient-to-r from-teal-600 via-cyan-600 to-lime-500 bg-clip-text text-transparent">
-							{category.title}
-						</span>
+				{isFireAlarms && (
+					<div className="hidden lg:block absolute inset-y-6 right-6 w-[500px] xl:w-[580px]">
+						<div className="relative h-full overflow-hidden rounded-xl shadow-md group z-[9999] bg-white">
+							<Image src="/photos/services/HomeAutomation.jpg" alt="Fire Alarm and Suppression Services" fill sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+						</div>
+ 
+					</div>
+				)}
+				<div className={`relative ${isLighting ? 'lg:pr-[520px] xl:pr-[600px]' : isMaglocks || isPlumbing || isFireAlarms ? 'lg:pr-[520px] xl:pr-[600px]' : isAccessControl ? 'lg:pr-[520px] xl:pr-[600px]' : ''}`}>
+					<h3 className="text-2xl md:text-3xl font-bold mb-4 tracking-tight text-slate-900">
+						{category.title}
 					</h3>
 					{category.brands && (
 						<div className="flex flex-wrap items-center gap-2 mb-6">
@@ -575,33 +587,32 @@ function CategoryBlock({ category, index, onOpen }: { category: Category; index:
 						</ul>
 					)}
 					<div className="mt-8">
-						<button
-							type="button"
-							onClick={onOpen}
-							className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold bg-gradient-to-r from-teal-600 to-cyan-600 text-white shadow hover:from-teal-500 hover:to-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:ring-offset-2 focus:ring-offset-white transition disabled:opacity-50"
+						<Link
+							href={category.href}
+							className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold bg-gradient-to-r from-lime-500 to-cyan-500 text-white shadow hover:from-lime-400 hover:to-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:ring-offset-2 focus:ring-offset-white transition disabled:opacity-50"
 						>
 							Read More
 							<svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M5 12h14" /><path d="M13 6l6 6-6 6" /></svg>
-						</button>
+						</Link>
 					</div>
 				</div>
 				{isSauna && (
 					<div className="mt-8">
 						<div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-							
+
 							<div className="relative h-44 sm:h-52 overflow-hidden rounded-xl shadow-md group z-[9999]">
 								{/* eslint-disable-next-line @next/next/no-img-element */}
-								<img src="/photos/brand-pictures/Jacuzzi-Hawaii.jpg" alt="Jacuzzi spa installation" className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105" loading="lazy" />
+								<Image src="/photos/brand-pictures/Jacuzzi-Hawaii.jpg" alt="Jacuzzi spa installation" fill sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw" className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105" />
 								<div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/0 to-transparent opacity-70 group-hover:opacity-50 transition-opacity" />
 							</div>
 							<div className="relative h-44 sm:h-52 overflow-hidden rounded-xl shadow-md group z-[9999]">
 								{/* eslint-disable-next-line @next/next/no-img-element */}
-								<img src="/photos/brand-pictures/sauna-1.jpg" alt="Professional sauna installation" className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105" loading="lazy" />
+								<Image src="/photos/brand-pictures/sauna-1.jpg" alt="Professional sauna installation" fill sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw" className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105" />
 								<div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/0 to-transparent opacity-70 group-hover:opacity-50 transition-opacity" />
 							</div>
 							<div className="relative h-44 sm:h-52 overflow-hidden rounded-xl shadow-md group z-[9999]">
 								{/* eslint-disable-next-line @next/next/no-img-element */}
-								<img src="/photos/brand-pictures/infra-red-sauna.jpg" alt="Infrared sauna installation" className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105" loading="lazy" />
+								<Image src="/photos/brand-pictures/infra-red-sauna.jpg" alt="Infrared sauna installation" fill sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw" className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105" />
 								<div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/0 to-transparent opacity-70 group-hover:opacity-50 transition-opacity" />
 							</div>
 							<div className="relative h-44 sm:h-52 overflow-hidden rounded-xl shadow-md group z-[9999]">
@@ -612,7 +623,7 @@ function CategoryBlock({ category, index, onOpen }: { category: Category; index:
 						</div>
 					</div>
 				)}
-						{!isLighting && !isAccessControl && !isMaglocks && !isSauna && !isPlumbing && (
+				{!isLighting && !isAccessControl && !isMaglocks && !isSauna && !isPlumbing && !isFireAlarms && (
 					<div className="hidden lg:flex w-64 flex-none items-center justify-center">
 						{category.image ? (
 							<div className="relative w-full h-48 overflow-hidden rounded-2xl shadow-lg group">
@@ -624,9 +635,7 @@ function CategoryBlock({ category, index, onOpen }: { category: Category; index:
 									loading="lazy"
 								/>
 								<div className="absolute inset-0 bg-gradient-to-t from-black/40 via-black/0 to-transparent opacity-60 group-hover:opacity-40 transition-opacity" />
-								<span className="absolute bottom-2 left-3 text-[11px] tracking-wide font-semibold text-white/90 bg-black/30 px-2 py-0.5 rounded-full backdrop-blur-sm">
-									{index + 1}
-								</span>
+ 
 							</div>
 						) : (
 							<div className="w-full h-48 rounded-2xl bg-gradient-to-br from-cyan-50 to-lime-50 border border-cyan-100 flex items-center justify-center text-cyan-600 text-sm font-medium tracking-wide">
@@ -643,8 +652,10 @@ function CategoryBlock({ category, index, onOpen }: { category: Category; index:
 
 function BrandBadge({ brand }: { brand: Brand }) {
 	return (
-		<span className="px-3 py-1 rounded-full bg-gradient-to-r from-cyan-500/10 via-teal-500/10 to-lime-500/10 border border-cyan-300/30 text-[11px] font-semibold tracking-wide text-cyan-700 shadow-[0_0_0_3px_rgba(6,182,212,0.08)]">
-			{brand.name}
+		<span className="px-3 py-1 rounded-full bg-white border border-gray-200 text-[13px] font-semibold tracking-wide shadow-sm">
+			<span className="bg-gradient-to-r from-teal-600 via-cyan-600 to-lime-500 bg-clip-text text-transparent">
+				{brand.name}
+			</span>
 		</span>
 	);
 }
